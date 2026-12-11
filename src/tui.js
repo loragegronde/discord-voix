@@ -95,6 +95,7 @@ export function renderFrame(model) {
       const time = new Date(item.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       let suffix = '';
       if (item.status === 'play') suffix = 'en cours';
+      else if (item.status === 'fix') suffix = 'correction';
       else if (item.status === 'wait') suffix = 'en attente';
       else if (item.status === 'err') suffix = 'échec';
       else if (item.corrected) suffix = 'corrigé';
@@ -106,7 +107,7 @@ export function renderFrame(model) {
         body.push(leftPaint);
         continue;
       }
-      const suffixPaint = item.status === 'err' ? red(suffix) : item.status === 'play' ? amber(suffix) : item.corrected ? green(suffix) : faint(suffix);
+      const suffixPaint = item.status === 'err' ? red(suffix) : item.status === 'play' || item.status === 'fix' ? amber(suffix) : item.corrected ? green(suffix) : faint(suffix);
       body.push(spread(leftPaint, suffixPaint, left, suffix, cols));
     }
   }
@@ -219,10 +220,11 @@ export async function runTui({ speak, prepare, getVoice, setVoice, stop, explain
     history.push(item);
     if (history.length > 80) history.shift();
     chain = chain.then(async () => {
-      item.status = 'wait';
+      item.status = 'fix';
       draw();
       try {
         const prepared = prepare ? await prepare(text) : { text, changed: false };
+        error = prepared.notice || '';
         if (prepared.changed) {
           item.text = prepared.text;
           item.corrected = true;

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { getConfig, loadConfig, publicConfig, saveConfig } from './config.js';
 import { ensureMic, playFile, stopPlayback } from './mic.js';
 import { audioDir, dataDir, publicDir } from './paths.js';
-import { correctText, warmup } from './correct.js';
+import { correctText } from './correct.js';
 import { cleanText, chunkText, humanizeTts, synthesize } from './tts.js';
 import { VOICES } from './voices.js';
 
@@ -270,7 +270,9 @@ async function handleSpeech(res, body, toMic) {
   let text;
   try {
     const cleaned = cleanText(body.text);
-    text = await correctText(cleaned);
+    const result = await correctText(cleaned);
+    text = result.text || cleaned;
+    if (result.notice) lastError = result.notice;
     if (text.length > 1500) {
       const error = new Error('1500 caractères maximum.');
       error.status = 400;
@@ -374,7 +376,6 @@ const server = http.createServer((req, res) => {
 await fsp.rm(audioDir, { recursive: true, force: true });
 await fsp.mkdir(audioDir, { recursive: true });
 loadConfig();
-warmup();
 
 try {
   await ensureMic();

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import { loadConfig, getConfig, saveConfig } from './config.js';
 import { ensureMic, playFile, stopPlayback } from './mic.js';
-import { correctText, warmup } from './correct.js';
+import { correctText } from './correct.js';
 import { cleanText, chunkText, humanizeTts, synthesize } from './tts.js';
 import { runTui } from './tui.js';
 import { VOICES, findVoice, voiceName } from './voices.js';
@@ -12,22 +12,16 @@ function explain(error) {
   return humanizeTts(error);
 }
 
-warmup();
-
 async function prepare(raw) {
   const cleaned = cleanText(raw);
-  let text = cleaned;
-  try {
-    text = await correctText(cleaned);
-  } catch {
-    text = cleaned;
-  }
+  const result = await correctText(cleaned);
+  const text = result.text || cleaned;
   if (text.length > 1500) {
     const err = new Error('1500 caractères maximum.');
     err.status = 400;
     throw err;
   }
-  return { text, changed: text !== cleaned };
+  return { text, changed: text !== cleaned, notice: result.notice || '' };
 }
 
 async function playPrepared(prepared) {
@@ -45,6 +39,7 @@ async function playPrepared(prepared) {
 
 async function speak(raw) {
   const prepared = typeof raw === 'string' ? await prepare(raw) : raw;
+  if (prepared.notice) console.error(prepared.notice);
   if (prepared.changed && typeof raw === 'string') console.log(prepared.text);
   return playPrepared(prepared);
 }
