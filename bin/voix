@@ -1,0 +1,11 @@
+#!/bin/zsh
+source="$0"
+if [[ -L "$source" ]]; then
+  source="$(readlink -f "$source")"
+fi
+ROOT="$(cd "$(dirname "$source")/.." && pwd)"
+NODE_BIN="$(ls -d "$HOME"/.nvm/versions/node/v22.*/bin 2>/dev/null | sort -V | tail -1)"
+if [[ -n "$NODE_BIN" ]]; then
+  export PATH="$NODE_BIN:$PATH"
+fi
+exec node "$ROOT/src/cli.js" "$@"

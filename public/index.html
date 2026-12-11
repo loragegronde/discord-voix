@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voix</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <span id="dot" class="dot" data-phase="off"></span>
+        <div>
+          <h1>Voix</h1>
+          <p>Tu écris. L’IA le dit dans Discord, avec ton compte, à la place de ton micro.</p>
+        </div>
+      </div>
+      <p id="botline" class="botline">Chargement…</p>
+    </header>
+
+    <section class="card">
+      <h2>Branche-le dans Discord</h2>
+      <ol>
+        <li>Paramètres utilisateur, puis Voix et vidéo.</li>
+        <li>Périphérique d’entrée : <strong>Micro-Voix</strong>.</li>
+        <li>Mode d’entrée : <strong>Activité vocale</strong>.</li>
+      </ol>
+      <p class="fine">Le son sort de ton compte, dans le salon où tu es déjà. Si Micro-Voix n’apparaît pas, ferme Discord complètement et rouvre-le. S’il ne capte rien, baisse un peu la sensibilité.</p>
+      <p id="micline" class="channel" aria-live="polite"></p>
+    </section>
+
+    <section class="card composer">
+      <div class="split">
+        <label class="grow">
+          Voix
+          <select id="voice"></select>
+        </label>
+        <label>
+          Débit <span id="rate-label">normal</span>
+          <input id="rate" type="range" min="-30" max="40" step="5" value="0">
+        </label>
+      </div>
+      <label class="check" for="hear"><input id="hear" type="checkbox" checked> M’entendre aussi dans les écouteurs</label>
+      <label for="text">Message</label>
+      <textarea id="text" rows="4" maxlength="1500" placeholder="Écris ce que tu veux dire…" spellcheck="true"></textarea>
+      <div class="row spread">
+        <span id="count" class="fine">0 / 1500</span>
+        <span class="fine">Entrée pour parler · Maj+Entrée pour une ligne</span>
+      </div>
+      <div class="row">
+        <button id="speak" class="primary" type="button" disabled>Parler</button>
+        <button id="preview" type="button" disabled>Écouter ici</button>
+        <button id="skip" type="button" disabled>Couper</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Déjà dit</h2>
+      <ul id="history"></ul>
+    </section>
+
+    <p id="toast" class="toast" role="status" hidden></p>
+    <footer>
+      <button id="shutdown" class="text-btn" type="button">Fermer Voix</button>
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
